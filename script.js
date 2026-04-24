@@ -1,7 +1,8 @@
-const CONFIG = {
+window.CONFIG = {
   BASE_URL: "https://gravity-production-1d0f.up.railway.app",
   WS_URL: "https://gravity-production-1d0f.up.railway.app/ws"
 };
+console.log("CONFIG LOADED:", window.CONFIG);
 
 // ========== DOM UTILS ==========
 function showLoader() {
@@ -64,7 +65,7 @@ async function apiCall(endpoint, method = 'GET', body = null) {
     if (body) options.body = JSON.stringify(body);
     
     try {
-        const response = await fetch(`${CONFIG.BASE_URL}/api${endpoint}`, options);
+        const response = await fetch(`${window.CONFIG.BASE_URL}/api${endpoint}`, options);
         hideLoader();
         
         if (!response.ok) {
@@ -86,7 +87,7 @@ async function apiCall(endpoint, method = 'GET', body = null) {
         return text ? JSON.parse(text) : {};
     } catch (err) {
         hideLoader();
-        console.error("Network or Runtime Exception:", err);
+        console.error("API ERROR:", err);
         throw err;
     }
 }
@@ -298,7 +299,7 @@ function connectQuiz() {
         if(tControls) tControls.classList.remove('hidden');
     }
 
-    const socket = new SockJS(CONFIG.WS_URL);
+    const socket = new SockJS(window.CONFIG.WS_URL);
     stompClient = Stomp.over(socket);
     
     stompClient.connect({'Authorization': 'Bearer ' + token}, function(frame) {
