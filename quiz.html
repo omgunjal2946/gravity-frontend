@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Arena - GravityQuiz</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="script.js" defer></script>
+</head>
+<body onload="connectQuiz()">
+    <nav class="nav">
+        <div class="nav-brand">Active Arena</div>
+        <div class="nav-links">
+            <button onclick="window.location.href = localStorage.getItem('role') === 'TEACHER' ? 'dashboard-teacher.html' : 'dashboard-student.html'" class="btn btn-sm btn-secondary">Exit Arena</button>
+        </div>
+    </nav>
+    <div class="container" style="max-width: 800px;">
+        
+        <!-- Teacher Live Broadcast Panel -->
+        <div id="teacher-controls" class="hidden glass-card text-center" style="margin-bottom: 2rem; border-color: var(--secondary);">
+            <h3 style="color: var(--secondary)">Teacher Command Center</h3>
+            <div class="flex-center" style="gap: 1rem;">
+                <button class="btn btn-sm" onclick="teacherSendNextQuestion()">Broadcast Question by ID</button>
+                <button class="btn btn-sm btn-danger" onclick="teacherShowResults()">Calculate & Broadcast Results</button>
+            </div>
+        </div>
+
+        <!-- STOMP ACTIVE QUESTION INTERFACE -->
+        <div id="question-ui" class="hidden glass-card" style="position: relative; overflow: hidden;">
+            <div id="timer-bar" style="position: absolute; top: 0; left: 0; height: 4px; background: var(--primary); width: 100%; transition: width 1s linear;"></div>
+            
+            <h2 id="q-text" class="text-center" style="font-size: 1.8rem; margin-top: 1rem; margin-bottom: 2rem;">Waiting for signal...</h2>
+            
+            <div class="options-grid">
+                <div class="option-card" id="opt-a" onclick="selectAnswer('A', this)">Signal A</div>
+                <div class="option-card" id="opt-b" onclick="selectAnswer('B', this)">Signal B</div>
+                <div class="option-card" id="opt-c" onclick="selectAnswer('C', this)">Signal C</div>
+                <div class="option-card" id="opt-d" onclick="selectAnswer('D', this)">Signal D</div>
+            </div>
+            
+            <div class="text-center" style="margin-top: 2rem;">
+                <p>Status: <span class="badge badge-live">Monitoring Link</span></p>
+            </div>
+        </div>
+
+        <!-- STOMP LEADERBOARD RESULTS -->
+        <div id="results-ui" class="glass-card text-center hidden" style="border-color: var(--primary);">
+            <h2 style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;">Result Rendered</h2>
+            <p style="font-size: 1.25rem;">Correct Sequence: <strong id="correct-ans" style="color: var(--success); font-size: 1.5rem;"></strong></p>
+            
+            <div style="margin-top: 3rem; background: rgba(0,0,0,0.2); border-radius: 1rem; padding: 2rem;">
+                <h3 style="color: var(--text-muted);">Current Standings</h3>
+                <ul id="leaderboard-list" style="list-style: none; padding: 0; margin-top: 1.5rem; text-align: left;">
+                    <!-- Dynamically Built via WebSocket payload map -->
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

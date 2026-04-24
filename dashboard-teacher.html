@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Arena - GravityQuiz</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body onload="loadTeacherDashboard()">
+    <nav class="nav">
+        <div class="nav-brand">GravityQuiz <span style="font-size: 0.8rem; color: var(--text-muted);">Teacher</span></div>
+        <div class="nav-links">
+            <span id="nav-user" style="font-weight: 600; color: var(--primary);"></span>
+            <button onclick="logout()" class="btn btn-sm btn-danger">Disconnect</button>
+        </div>
+    </nav>
+    <div class="container">
+        
+        <div class="glass-card" style="margin-bottom: 2rem;">
+            <h3 style="color: var(--secondary)">Create New Quiz</h3>
+            <form onsubmit="createQuiz(event)" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 1rem; align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Quiz Name</label>
+                    <input type="text" id="quiz-title" placeholder="Descriptive Quiz Title" required style="margin-bottom: 0;">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Format</label>
+                    <select id="quiz-type" style="margin-bottom: 0;">
+                        <option value="LIVE">Live Synchronous Arena</option>
+                        <option value="NORMAL">Standard Asynchronous Test</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Create Quiz</button>
+            </form>
+        </div>
+
+        <h2 style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Your Created Quizzes</h2>
+        <div class="grid" id="quiz-list" style="margin-bottom: 4rem;">
+            <!-- Loading Spinner handled securely -->
+        </div>
+    </div>
+
+    <!-- Modal Background -->
+    <div id="question-modal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+        <div class="glass-card" style="width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div class="flex-between" style="margin-bottom: 1.5rem;">
+                <h3 style="margin: 0; color: var(--info);">Add Question to Arena</h3>
+                <button type="button" onclick="closeQuestionModal()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.5rem;">&times;</button>
+            </div>
+            <form onsubmit="submitQuestion(event)">
+                <input type="hidden" id="modal-quiz-id">
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" id="q-text" placeholder="e.g. What is the capital of France?" required>
+                </div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label>Option A</label>
+                        <input type="text" id="q-opt-a" required style="margin-bottom:0;">
+                    </div>
+                    <div>
+                        <label>Option B</label>
+                        <input type="text" id="q-opt-b" required style="margin-bottom:0;">
+                    </div>
+                    <div>
+                        <label>Option C</label>
+                        <input type="text" id="q-opt-c" required style="margin-bottom:0;">
+                    </div>
+                    <div>
+                        <label>Option D</label>
+                        <input type="text" id="q-opt-d" required style="margin-bottom:0;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Correct Answer Box (Exact Match to above option)</label>
+                    <input type="text" id="q-correct" placeholder="Matches Option text exactly" required>
+                </div>
+                <button type="submit" class="btn">Commit Question</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
