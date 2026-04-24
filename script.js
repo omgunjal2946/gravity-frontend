@@ -283,7 +283,11 @@ async function joinQuizById(quizId) {
 
 
 // ========== SOCKET LIVE INSTANTIATION ==========
-let stompClient = null;
+let stompClient;
+if (!window.stompClientInitialized) {
+    stompClient = null;
+    window.stompClientInitialized = true;
+}
 let currentQuestionId = null;
 let timerInterval = null;
 let hasAnswered = false;
