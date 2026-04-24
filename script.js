@@ -282,12 +282,8 @@ async function joinQuizById(quizId) {
 }
 
 
-// ========== SOCKET LIVE INSTANTIATION ==========
-let stompClient;
-if (!window.stompClientInitialized) {
-    stompClient = null;
-    window.stompClientInitialized = true;
-}
+// Global declaration
+window.stompClient = null;
 let currentQuestionId = null;
 let timerInterval = null;
 let hasAnswered = false;
@@ -304,19 +300,19 @@ function connectQuiz() {
     }
 
     const socket = new SockJS(window.CONFIG.WS_URL);
-    stompClient = Stomp.over(socket);
+    window.stompClient = Stomp.over(socket);
     
-    stompClient.connect({'Authorization': 'Bearer ' + token}, function(frame) {
+    window.stompClient.connect({'Authorization': 'Bearer ' + token}, function(frame) {
         showToast('Socket handshake cleared. Live.', 'success');
         
         // Listen for new questions rendering
-        stompClient.subscribe(`/topic/quiz/${quizId}`, function(msg) {
+        window.stompClient.subscribe(`/topic/quiz/${quizId}`, function(msg) {
             const questionData = JSON.parse(msg.body);
             showQuestion(questionData);
         });
 
         // Listen for end-of-round result data mapping
-        stompClient.subscribe(`/topic/quiz/${quizId}/results`, function(msg) {
+        window.stompClient.subscribe(`/topic/quiz/${quizId}/results`, function(msg) {
             const resultsData = JSON.parse(msg.body);
             showResults(resultsData);
         });
@@ -391,7 +387,7 @@ function selectAnswer(answer, el) {
         selectedAnswer: answer,
         timeTakenMs: 1000 
     };
-    stompClient.send(`/app/quiz/${quizId}/answer`, {}, JSON.stringify(payload));
+    window.stompClient.send(`/app/quiz/${quizId}/answer`, {}, JSON.stringify(payload));
     showToast("Answer transmitted securely.", "info");
 }
 
@@ -399,7 +395,7 @@ function teacherSendNextQuestion() {
     const quizId = new URLSearchParams(window.location.search).get('id');
     const qId = prompt("Enter specific Question ID from DB to broadcast:"); 
     if(!qId) return;
-    stompClient.send(`/app/quiz/${quizId}/nextQuestion/${qId}`, {}, "");
+    window.stompClient.send(`/app/quiz/${quizId}/nextQuestion/${qId}`, {}, "");
     showToast(`Broadcasting Question sequence.`, "info");
 }
 
@@ -409,7 +405,7 @@ function teacherShowResults() {
         showToast('Cannot calculate - No active question.', 'error');
         return;
     }
-    stompClient.send(`/app/quiz/${quizId}/results/${currentQuestionId}`, {}, "");
+    window.stompClient.send(`/app/quiz/${quizId}/results/${currentQuestionId}`, {}, "");
 }
 
 function showResults(data) {
